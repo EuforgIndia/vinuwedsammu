@@ -196,6 +196,16 @@
       </span>
       </a>
     </section>
+    <section id="rsvp">
+      <h2><i lang="en">Will you join us?</i><i lang="ml">നിങ്ങൾ വരുമല്ലോ?</i></h2>
+      <p><i lang="en">Tell us how many people are coming, including you.</i><i lang="ml">നിങ്ങളടക്കം എത്ര പേർ വരുന്നുണ്ടെന്ന് അറിയിക്കൂ.</i></p>
+      <input id="rn" autocomplete="name" aria-label="Name / പേര്" placeholder="Name / പേര്">
+      <input id="rp" type="tel" autocomplete="tel" aria-label="Phone / ഫോൺ" placeholder="Phone / ഫോൺ">
+      <input id="rc" type="number" inputmode="numeric" min="1" max="20" aria-label="Number of people / ആളുകളുടെ എണ്ണം" placeholder="Number of people / ആളുകളുടെ എണ്ണം">
+      <button data-a="Yes"><i lang="en">We will attend</i><i lang="ml">ഞങ്ങൾ വരും</i></button>
+      <button data-a="No"><i lang="en">Cannot attend</i><i lang="ml">വരാൻ കഴിയില്ല</i></button>
+      <p id="rs" role="status"></p>
+    </section>
     <section>
       <h2 class="">
         <i lang="en">Moments together</i>
@@ -287,6 +297,39 @@
           '_blank'
         );
       };
+
+      const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
+
+      document.querySelectorAll('[data-a]').forEach((button) => {
+        button.onclick = async () => {
+          const say = (en, ml) => $('#rs').textContent = language === 'en' ? en : ml;
+          const name = $('#rn').value.trim();
+          const phone = $('#rp').value.replace(/\D/g, '').slice(-10);
+          const attending = button.dataset.a;
+          const count = attending === 'Yes' ? Number($('#rc').value) : 0;
+
+          if (!name || phone.length < 10 ||
+              (attending === 'Yes' && !(Number.isInteger(count) && count >= 1 && count <= 20))) {
+            return say('Enter your name, 10-digit phone number and, if coming, 1 to 20 people.',
+              'പേരും 10 അക്ക ഫോൺ നമ്പറും, വരുന്നുണ്ടെങ്കിൽ ആളുകളുടെ എണ്ണവും (1-20) നൽകുക.');
+          }
+
+          const buttons = document.querySelectorAll('[data-a]');
+          buttons.forEach((b) => b.disabled = true);
+          say('Sending…', 'അയക്കുന്നു…');
+          try {
+            const response = await fetch(RSVP_URL, {
+              method: 'POST',
+              body: new URLSearchParams({ name, phone, attending, count })
+            });
+            if ((await response.text()) !== 'OK') throw new Error();
+            say('Thank you. Your reply is saved.', 'നന്ദി. നിങ്ങളുടെ മറുപടി ലഭിച്ചു.');
+          } catch {
+            say('Your reply was not saved. Please try again.', 'മറുപടി സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.');
+          }
+          buttons.forEach((b) => b.disabled = false);
+        };
+      });
 
       setLanguage('en');
       setInterval(updateCountdown, 1000);
