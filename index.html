@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>Vinuwedsammu | Vineeth &amp; Ashitha, 22 January 2027</title>
-    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a wishes form in Kerala kasavu colours.">
+    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a moderated guest wishes wall.">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Figtree:wght@400;600&family=Noto+Serif+Malayalam:wght@400;600&display=swap" rel="stylesheet">
     <style>
       :root{--m:#6b1d30;--g:#c5a059;--bg:#fcfaf6;--a:#f5f0e4;--x:#3a2c24;--h:#6b1d30;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -19,6 +19,7 @@
       #n{display:flex;justify-content:center;gap:.6rem;margin:1rem}#n div{border:1px solid var(--g);border-radius:10px;padding:.4rem;width:72px;font-size:.75rem}#n b{display:block;font-size:1.6rem;color:var(--h)}
       .gr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}ol{list-style:none;padding:0;border-left:2px solid var(--g);text-align:left;max-width:24rem}li{padding:0 0 1.2rem 1rem}li b{display:block;color:var(--h)}
       input,textarea{width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border:1px solid var(--g);border-radius:8px;background:var(--bg);color:var(--x)}
+      #wish-list{list-style:none;padding:0;display:grid;gap:.8rem}.wish{padding:1rem;border:1px solid var(--g);border-radius:12px;background:var(--bg);text-align:left}.wish-name{font-weight:600;color:var(--h)}.wish-message{white-space:pre-wrap;overflow-wrap:anywhere}
       #gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:1.5rem}#gate[hidden]{display:none}footer{background:#6b1d30;color:#f3e3bd;padding:2.5rem 1rem}
     </style>
   </head>
@@ -227,19 +228,27 @@
         <i lang="en">Blessings and wishes</i>
         <i lang="ml">ആശംസകളും അനുഗ്രഹങ്ങളും</i>
       </h2>
-      <p class="">
-        <i lang="en">Write your wishes, then send them to the couple on WhatsApp.</i>
-        <i lang="ml">ആശംസകൾ എഴുതി വാട്സ്ആപ്പിൽ ദമ്പതികൾക്ക് അയക്കൂ.</i>
+      <p>
+        <i lang="en">Share a wish for the couple. It will appear on the wall after approval.</i>
+        <i lang="ml">ദമ്പതികൾക്കായി ആശംസകൾ പങ്കിടൂ. അംഗീകരിച്ച ശേഷം അത് ഇവിടെ കാണാം.</i>
       </p>
-      <input id="nm" aria-label="Name / പേര്" placeholder="Name / പേര്">
-      <textarea id="ms" rows="4" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
+      <input id="nm" maxlength="80" aria-label="Name / പേര്" placeholder="Name / പേര്">
+      <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
       </textarea>
+      <button id="post-wish">
+        <i lang="en">Post a wish</i>
+        <i lang="ml">ആശംസ പങ്കിടുക</i>
+      </button>
       <button id="wa">
       <span class="">
       <i lang="en">Send on WhatsApp</i>
       <i lang="ml">വാട്സ്ആപ്പിൽ അയക്കുക</i>
       </span>
       </button>
+      <p id="wish-status" role="status" aria-live="polite"></p>
+      <h3><i lang="en">Wishes from our guests</i><i lang="ml">അതിഥികളുടെ ആശംസകൾ</i></h3>
+      <ul id="wish-list" aria-live="polite"></ul>
+      <p id="wish-wall-status" role="status" aria-live="polite"></p>
     </section>
     <footer>
       <p class="">
@@ -306,6 +315,88 @@
 
       const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
 
+      function setWishStatus(en, ml) {
+        $('#wish-status').textContent = language === 'en' ? en : ml;
+      }
+
+      async function loadWishes() {
+        try {
+          const response = await fetch(`${RSVP_URL}?action=wishes`, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Unable to fetch wishes.');
+
+          const wishes = await response.json();
+          if (!Array.isArray(wishes) ||
+              wishes.some((wish) => !wish || typeof wish.name !== 'string' || typeof wish.message !== 'string')) {
+            throw new Error('The wishes response is invalid.');
+          }
+
+          const list = $('#wish-list');
+          list.replaceChildren(...wishes.map((wish) => {
+            const item = document.createElement('li');
+            item.className = 'wish';
+
+            const name = document.createElement('p');
+            name.className = 'wish-name';
+            name.textContent = wish.name;
+
+            const message = document.createElement('p');
+            message.className = 'wish-message';
+            message.textContent = wish.message;
+
+            item.append(name, message);
+            return item;
+          }));
+
+          $('#wish-wall-status').textContent = wishes.length
+            ? ''
+            : language === 'en'
+              ? 'No approved wishes yet. Be the first to share one!'
+              : 'അംഗീകരിച്ച ആശംസകളൊന്നുമില്ല. ആദ്യ ആശംസ പങ്കിടൂ!';
+        } catch (error) {
+          console.error('Unable to load the wishes wall.', error);
+          $('#wish-wall-status').textContent = language === 'en'
+            ? 'The wishes wall could not be loaded. Please try again later.'
+            : 'ആശംസകൾ ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+        }
+      }
+
+      $('#post-wish').onclick = async () => {
+        const name = $('#nm').value.trim();
+        const message = $('#ms').value.trim();
+        if (!name || name.length > 80 || !message || message.length > 500) {
+          return setWishStatus(
+            'Enter your name (up to 80 characters) and a wish (up to 500 characters).',
+            'പേരും (പരമാവധി 80 അക്ഷരങ്ങൾ) ആശംസയും (പരമാവധി 500 അക്ഷരങ്ങൾ) നൽകുക.'
+          );
+        }
+
+        const button = $('#post-wish');
+        button.disabled = true;
+        setWishStatus('Sending…', 'അയക്കുന്നു…');
+        try {
+          const response = await fetch(RSVP_URL, {
+            method: 'POST',
+            body: new URLSearchParams({ action: 'wish', name, message })
+          });
+          if ((await response.text()) !== 'OK') throw new Error('Wish submission was rejected.');
+
+          $('#nm').value = '';
+          $('#ms').value = '';
+          setWishStatus(
+            'Thank you! Your wish will appear after approval.',
+            'നന്ദി! അംഗീകരിച്ച ശേഷം നിങ്ങളുടെ ആശംസ ഇവിടെ കാണാം.'
+          );
+        } catch (error) {
+          console.error('Unable to submit a wish.', error);
+          setWishStatus(
+            'Your wish was not saved. Please try again.',
+            'ആശംസ സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.'
+          );
+        } finally {
+          button.disabled = false;
+        }
+      };
+
       document.querySelectorAll('[data-a]').forEach((button) => {
         button.onclick = async () => {
           const say = (en, ml) => $('#rs').textContent = language === 'en' ? en : ml;
@@ -338,6 +429,7 @@
       });
 
       setLanguage('en');
+      loadWishes();
       setInterval(updateCountdown, 1000);
     </script>
   </body>
