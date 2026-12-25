@@ -277,8 +277,8 @@
       </p>
       <p>
         <a class="b" href="https://wa.me/917594993481" target="_blank" rel="noopener" aria-label="WhatsApp: 7594993481" title="WhatsApp: 7594993481"><span aria-hidden="true">☎</span></a>
-        <a class="b" href="mailto:info@euforg.com" aria-label="Email: info@euforg.com" title="Email: info@euforg.com"><span aria-hidden="true">✉</span></a>
         <a class="b" href="https://www.euforg.com" target="_blank" rel="noopener" aria-label="Website: www.euforg.com" title="Website: www.euforg.com"><span aria-hidden="true">🌐</span></a>
+        <a class="b" href="mailto:info@euforg.com" aria-label="Email: info@euforg.com" title="Email: info@euforg.com"><span aria-hidden="true">✉</span></a>
       </p>
     </footer>
     <script>
@@ -329,6 +329,7 @@
 
       const music = $('#bgm');
       const musicToggle = $('#music-toggle');
+      music.volume = 0.6;
 
       function updateMusicToggle(playing) {
         musicToggle.setAttribute('aria-pressed', String(playing));
