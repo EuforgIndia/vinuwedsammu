@@ -3,7 +3,6 @@ function doGet() {
   const rows = sheet ? sheet.getDataRange().getValues().slice(1) : [];
   const wishes = rows
     .filter((row) => String(row[1] || '').trim() && String(row[2] || '').trim())
-    .slice(-100)
     .reverse()
     .map((row) => ({ name: String(row[1]), message: String(row[2]) }));
 

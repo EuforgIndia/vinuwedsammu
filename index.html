@@ -15,7 +15,7 @@
       section{padding:3rem 1.2rem}section>*{max-width:44rem;margin-inline:auto}section:nth-of-type(even){background:var(--a)}img{max-width:100%;display:block;border-radius:12px}
       .arch{max-width:340px;margin:1.5rem auto;padding:8px;border:3px solid var(--g);border-radius:999px 999px 14px 14px}.arch img{border-radius:999px 999px 8px 8px}
       .kasavu{height:14px;background:linear-gradient(#c5a059 8px,transparent 8px 11px,#c5a059 11px)}
-      a.b,button{display:inline-block;font:600 .95rem Figtree,"Noto Serif Malayalam",sans-serif;background:#6b1d30;color:#fff;border:1px solid var(--g);border-radius:99px;padding:.65rem 1.3rem;margin:.3rem;text-decoration:none;cursor:pointer}button[aria-pressed=false]{background:transparent;color:var(--x)}:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+      a.b,button{display:inline-block;font:600 .95rem Figtree,"Noto Serif Malayalam",sans-serif;background:#6b1d30;color:#fff;border:1px solid var(--g);border-radius:99px;padding:.65rem 1.3rem;margin:.3rem;text-decoration:none;cursor:pointer}button[hidden]{display:none}button[aria-pressed=false]{background:transparent;color:var(--x)}:focus-visible{outline:3px solid var(--g);outline-offset:2px}
       #n{display:flex;justify-content:center;gap:.6rem;margin:1rem}#n div{border:1px solid var(--g);border-radius:10px;padding:.4rem;width:72px;font-size:.75rem}#n b{display:block;font-size:1.6rem;color:var(--h)}
       .gr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}ol{list-style:none;padding:0;border-left:2px solid var(--g);text-align:left;max-width:24rem}li{padding:0 0 1.2rem 1rem}li b{display:block;color:var(--h)}
       input,textarea{width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border:1px solid var(--g);border-radius:8px;background:var(--bg);color:var(--x)}
@@ -248,6 +248,10 @@
       <p id="wish-status" role="status" aria-live="polite"></p>
       <h3><i lang="en">Wishes from our guests</i><i lang="ml">അതിഥികളുടെ ആശംസകൾ</i></h3>
       <ul id="wish-list" aria-live="polite"></ul>
+      <button id="see-more-wishes" aria-controls="wish-list" hidden>
+        <i lang="en">See more wishes</i>
+        <i lang="ml">കൂടുതൽ ആശംസകൾ കാണുക</i>
+      </button>
       <p id="wish-wall-status" role="status" aria-live="polite"></p>
     </section>
     <footer>
@@ -331,9 +335,10 @@
           }
 
           const list = $('#wish-list');
-          list.replaceChildren(...wishes.map((wish) => {
+          list.replaceChildren(...wishes.map((wish, index) => {
             const item = document.createElement('li');
             item.className = 'wish';
+            item.hidden = index >= 3;
 
             const name = document.createElement('p');
             name.className = 'wish-name';
@@ -346,6 +351,7 @@
             item.append(name, message);
             return item;
           }));
+          $('#see-more-wishes').hidden = wishes.length <= 3;
 
           $('#wish-wall-status').textContent = wishes.length
             ? ''
@@ -359,6 +365,13 @@
             : 'ആശംസകൾ ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
         }
       }
+
+      $('#see-more-wishes').onclick = () => {
+        $('#wish-list').querySelectorAll('li[hidden]').forEach((wish) => {
+          wish.hidden = false;
+        });
+        $('#see-more-wishes').hidden = true;
+      };
 
       $('#post-wish').onclick = async () => {
         const name = $('#nm').value.trim();
