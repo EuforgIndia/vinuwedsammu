@@ -16,6 +16,7 @@
       .arch{max-width:340px;margin:1.5rem auto;padding:8px;border:3px solid var(--g);border-radius:999px 999px 14px 14px}.arch img{border-radius:999px 999px 8px 8px}
       .kasavu{height:14px;background:linear-gradient(#c5a059 8px,transparent 8px 11px,#c5a059 11px)}
       a.b,button{display:inline-block;font:600 .95rem Figtree,"Noto Serif Malayalam",sans-serif;background:#6b1d30;color:#fff;border:1px solid var(--g);border-radius:99px;padding:.65rem 1.3rem;margin:.3rem;text-decoration:none;cursor:pointer}button[hidden]{display:none}button[aria-pressed=false]{background:transparent;color:var(--x)}:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+      #music-toggle{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:8;width:3.25rem;height:3.25rem;padding:0;border-radius:50%;font:600 1.2rem/1 Figtree,sans-serif;box-shadow:0 3px 12px #0003}
       #n{display:flex;justify-content:center;gap:.6rem;margin:1rem}#n div{border:1px solid var(--g);border-radius:10px;padding:.4rem;width:72px;font-size:.75rem}#n b{display:block;font-size:1.6rem;color:var(--h)}
       .gr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}ol{list-style:none;padding:0;border-left:2px solid var(--g);text-align:left;max-width:24rem}li{padding:0 0 1.2rem 1rem}li b{display:block;color:var(--h)}
       input,textarea{width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border:1px solid var(--g);border-radius:8px;background:var(--bg);color:var(--x)}
@@ -25,6 +26,7 @@
     </style>
   </head>
   <body>
+    <audio id="bgm" src="assets/mudhal_nee_bgm_slow_75_percent.mp3" loop preload="none"></audio>
     <div id="gate" role="dialog" aria-label="Choose language">
       <h2 lang="en">Vineeth &amp; Ashitha</h2>
       <h2 lang="ml">വിനീത് &amp; അഷിത</h2>
@@ -40,6 +42,11 @@
     <nav style="padding:.5rem">
       <button data-s="en">English</button>
       <button data-s="ml">മലയാളം</button>
+      <button id="music-toggle" aria-label="Play music" title="Play music" aria-pressed="false">
+        <span aria-hidden="true" data-play>▶</span>
+        <span aria-hidden="true" data-pause hidden>⏸</span>
+      </button>
+      <span id="music-status" role="status" aria-live="polite"></span>
     </nav>
     <div class="kasavu">
     </div>
@@ -282,6 +289,7 @@
         });
 
         updateCountdown();
+        updateMusicToggle(!music.paused);
       }
 
       function updateCountdown() {
@@ -310,7 +318,46 @@
         button.onclick = () => setLanguage(button.dataset.s);
       });
 
-      $('#go').onclick = () => $('#gate').hidden = true;
+      const music = $('#bgm');
+      const musicToggle = $('#music-toggle');
+
+      function updateMusicToggle(playing) {
+        musicToggle.setAttribute('aria-pressed', String(playing));
+        const label = language === 'en'
+          ? playing ? 'Pause music' : 'Play music'
+          : playing ? 'സംഗീതം നിർത്തുക' : 'സംഗീതം പ്ലേ ചെയ്യുക';
+        musicToggle.setAttribute('aria-label', label);
+        musicToggle.title = label;
+        musicToggle.querySelectorAll('[data-play]').forEach((label) => label.hidden = playing);
+        musicToggle.querySelectorAll('[data-pause]').forEach((label) => label.hidden = !playing);
+      }
+
+      async function playMusic() {
+        try {
+          await music.play();
+          $('#music-status').textContent = '';
+        } catch (error) {
+          console.error('Unable to play background music.', error);
+          $('#music-status').textContent = language === 'en'
+            ? 'Music could not start. Use the play button to try again.'
+            : 'സംഗീതം ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ പ്ലേ ബട്ടൺ അമർത്തുക.';
+        }
+      }
+
+      music.addEventListener('play', () => updateMusicToggle(true));
+      music.addEventListener('pause', () => updateMusicToggle(false));
+      musicToggle.onclick = async () => {
+        if (music.paused) {
+          await playMusic();
+        } else {
+          music.pause();
+        }
+      };
+
+      $('#go').onclick = () => {
+        $('#gate').hidden = true;
+        playMusic();
+      };
 
       const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
       let pendingWish = null;
