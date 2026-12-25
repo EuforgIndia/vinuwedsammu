@@ -229,21 +229,23 @@
         <i lang="ml">ആശംസകളും അനുഗ്രഹങ്ങളും</i>
       </h2>
       <p>
-        <i lang="en">Share a wish for the couple. It will appear on the wall right away.</i>
-        <i lang="ml">ദമ്പതികൾക്കായി ആശംസകൾ പങ്കിടൂ. അത് ഉടൻ ഇവിടെ കാണാം.</i>
+        <i lang="en">Send your wish in WhatsApp, then return here and confirm to post it on the wall.</i>
+        <i lang="ml">വാട്സ്ആപ്പിൽ ആശംസ അയച്ച ശേഷം ഇവിടെ മടങ്ങിയെത്തി സ്ഥിരീകരിച്ചാൽ അത് ചുമരിൽ ചേർക്കും.</i>
       </p>
       <input id="nm" maxlength="80" aria-label="Name / പേര്" placeholder="Name / പേര്">
       <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
       </textarea>
-      <button id="post-wish">
-        <i lang="en">Post a wish</i>
-        <i lang="ml">ആശംസ പങ്കിടുക</i>
+      <button id="send-wish">
+        <i lang="en">Sent wishes</i>
+        <i lang="ml">ആശംസ അയക്കുക</i>
       </button>
-      <button id="wa">
-      <span class="">
-      <i lang="en">Send on WhatsApp</i>
-      <i lang="ml">വാട്സ്ആപ്പിൽ അയക്കുക</i>
-      </span>
+      <button id="confirm-wish" hidden>
+        <i lang="en">I sent it — post my wish</i>
+        <i lang="ml">അയച്ചു — ആശംസ ചുമരിൽ ചേർക്കുക</i>
+      </button>
+      <button id="cancel-wish" hidden>
+        <i lang="en">I didn’t send it</i>
+        <i lang="ml">അയച്ചില്ല</i>
       </button>
       <p id="wish-status" role="status" aria-live="polite"></p>
       <h3><i lang="en">Wishes from our guests</i><i lang="ml">അതിഥികളുടെ ആശംസകൾ</i></h3>
@@ -310,16 +312,8 @@
 
       $('#go').onclick = () => $('#gate').hidden = true;
 
-      $('#wa').onclick = () => {
-        window.open(
-          'https://wa.me/?text=' + encodeURIComponent(
-            $('#ms').value + '\n— ' + $('#nm').value
-          ),
-          '_blank'
-        );
-      };
-
       const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
+      let pendingWish = null;
 
       function setWishStatus(en, ml) {
         $('#wish-status').textContent = language === 'en' ? en : ml;
@@ -383,9 +377,10 @@
         toggle.querySelectorAll('[data-less]').forEach((label) => label.hidden = !expanded);
       };
 
-      $('#post-wish').onclick = async () => {
+      $('#send-wish').onclick = async () => {
         const name = $('#nm').value.trim();
         const message = $('#ms').value.trim();
+        if (pendingWish) return;
         if (!name || name.length > 80 || !message || message.length > 500) {
           return setWishStatus(
             'Enter your name (up to 80 characters) and a wish (up to 500 characters).',
@@ -393,20 +388,56 @@
           );
         }
 
-        const button = $('#post-wish');
+        try {
+          window.open(
+            'https://wa.me/?text=' + encodeURIComponent(message + '\n— ' + name),
+            '_blank',
+            'noopener,noreferrer'
+          );
+        } catch (error) {
+          console.error('Unable to open WhatsApp.', error);
+          setWishStatus('WhatsApp could not be opened. Please try again.', 'വാട്സ്ആപ്പ് തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.');
+          return;
+        }
+
+        pendingWish = { name, message };
+        $('#nm').disabled = true;
+        $('#ms').disabled = true;
+        $('#send-wish').disabled = true;
+        $('#send-wish').hidden = true;
+        $('#confirm-wish').hidden = false;
+        $('#cancel-wish').hidden = false;
+        setWishStatus(
+          'After sending the message in WhatsApp, return here and confirm. Nothing is posted unless you confirm.',
+          'വാട്സ്ആപ്പിൽ സന്ദേശം അയച്ച ശേഷം ഇവിടെ മടങ്ങി സ്ഥിരീകരിക്കുക. സ്ഥിരീകരിക്കാതെ ആശംസ പോസ്റ്റ് ചെയ്യില്ല.'
+        );
+      };
+
+      $('#confirm-wish').onclick = async () => {
+        if (!pendingWish) return;
+
+        const button = $('#confirm-wish');
         button.disabled = true;
-        setWishStatus('Sending…', 'അയക്കുന്നു…');
+        $('#cancel-wish').disabled = true;
+        setWishStatus('Posting your confirmed wish…', 'സ്ഥിരീകരിച്ച ആശംസ ചേർക്കുന്നു…');
         try {
           const response = await fetch(RSVP_URL, {
             method: 'POST',
-            body: new URLSearchParams({ action: 'wish', name, message })
+            body: new URLSearchParams({ action: 'wish', ...pendingWish })
           });
           if ((await response.text()) !== 'OK') throw new Error('Wish submission was rejected.');
 
           $('#nm').value = '';
           $('#ms').value = '';
+          $('#nm').disabled = false;
+          $('#ms').disabled = false;
+          pendingWish = null;
+          $('#send-wish').disabled = false;
+          $('#send-wish').hidden = false;
+          button.hidden = true;
+          $('#cancel-wish').hidden = true;
           await loadWishes();
-          setWishStatus('Thank you! Your wish has been posted.', 'നന്ദി! നിങ്ങളുടെ ആശംസ പങ്കുവെച്ചു.');
+          setWishStatus('Your wish has been posted.', 'നിങ്ങളുടെ ആശംസ ചുമരിൽ ചേർത്തു.');
         } catch (error) {
           console.error('Unable to submit a wish.', error);
           setWishStatus(
@@ -415,7 +446,19 @@
           );
         } finally {
           button.disabled = false;
+          $('#cancel-wish').disabled = false;
         }
+      };
+
+      $('#cancel-wish').onclick = () => {
+        pendingWish = null;
+        $('#nm').disabled = false;
+        $('#ms').disabled = false;
+        $('#send-wish').disabled = false;
+        $('#send-wish').hidden = false;
+        $('#confirm-wish').hidden = true;
+        $('#cancel-wish').hidden = true;
+        setWishStatus('Nothing was posted. Your wish is still in the fields.', 'ഒന്നും പോസ്റ്റ് ചെയ്തിട്ടില്ല. ആശംസ ഫീൽഡിൽ തുടരുന്നു.');
       };
 
       document.querySelectorAll('[data-a]').forEach((button) => {
