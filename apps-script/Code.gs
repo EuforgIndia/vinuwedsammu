@@ -2,7 +2,7 @@ function doGet() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Wishes');
   const rows = sheet ? sheet.getDataRange().getValues().slice(1) : [];
   const wishes = rows
-    .filter((row) => String(row[3]).toUpperCase() === 'APPROVED')
+    .filter((row) => String(row[1] || '').trim() && String(row[2] || '').trim())
     .slice(-100)
     .reverse()
     .map((row) => ({ name: String(row[1]), message: String(row[2]) }));
@@ -61,7 +61,7 @@ function saveWish(p) {
     const row = sheet.getLastRow() + 1;
     sheet.getRange(row, 2, 1, 2).setNumberFormat('@');
     sheet.getRange(row, 1, 1, 4).setValues([[
-      new Date(), name, message, 'PENDING'
+      new Date(), name, message, 'APPROVED'
     ]]);
   } finally {
     lock.releaseLock();

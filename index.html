@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>Vinuwedsammu | Vineeth &amp; Ashitha, 22 January 2027</title>
-    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a moderated guest wishes wall.">
+    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a guest wishes wall.">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Figtree:wght@400;600&family=Noto+Serif+Malayalam:wght@400;600&display=swap" rel="stylesheet">
     <style>
       :root{--m:#6b1d30;--g:#c5a059;--bg:#fcfaf6;--a:#f5f0e4;--x:#3a2c24;--h:#6b1d30;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -229,8 +229,8 @@
         <i lang="ml">ആശംസകളും അനുഗ്രഹങ്ങളും</i>
       </h2>
       <p>
-        <i lang="en">Share a wish for the couple. It will appear on the wall after approval.</i>
-        <i lang="ml">ദമ്പതികൾക്കായി ആശംസകൾ പങ്കിടൂ. അംഗീകരിച്ച ശേഷം അത് ഇവിടെ കാണാം.</i>
+        <i lang="en">Share a wish for the couple. It will appear on the wall right away.</i>
+        <i lang="ml">ദമ്പതികൾക്കായി ആശംസകൾ പങ്കിടൂ. അത് ഉടൻ ഇവിടെ കാണാം.</i>
       </p>
       <input id="nm" maxlength="80" aria-label="Name / പേര്" placeholder="Name / പേര്">
       <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
@@ -350,8 +350,8 @@
           $('#wish-wall-status').textContent = wishes.length
             ? ''
             : language === 'en'
-              ? 'No approved wishes yet. Be the first to share one!'
-              : 'അംഗീകരിച്ച ആശംസകളൊന്നുമില്ല. ആദ്യ ആശംസ പങ്കിടൂ!';
+              ? 'No wishes yet. Be the first to share one!'
+              : 'ആശംസകളൊന്നുമില്ല. ആദ്യ ആശംസ പങ്കിടൂ!';
         } catch (error) {
           console.error('Unable to load the wishes wall.', error);
           $('#wish-wall-status').textContent = language === 'en'
@@ -382,10 +382,8 @@
 
           $('#nm').value = '';
           $('#ms').value = '';
-          setWishStatus(
-            'Thank you! Your wish will appear after approval.',
-            'നന്ദി! അംഗീകരിച്ച ശേഷം നിങ്ങളുടെ ആശംസ ഇവിടെ കാണാം.'
-          );
+          await loadWishes();
+          setWishStatus('Thank you! Your wish has been posted.', 'നന്ദി! നിങ്ങളുടെ ആശംസ പങ്കുവെച്ചു.');
         } catch (error) {
           console.error('Unable to submit a wish.', error);
           setWishStatus(
