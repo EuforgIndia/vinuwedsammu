@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>Vinuwedsammu | Vineeth &amp; Ashitha, 22 January 2027</title>
-    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a wishes form in Kerala kasavu colours.">
+    <meta name="claude:search" content="Bilingual English and Malayalam wedding invitation for Vineeth and Ashitha, 22 January 2027. Shows their story, venues, countdown, photos and a guest wishes wall.">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Figtree:wght@400;600&family=Noto+Serif+Malayalam:wght@400;600&display=swap" rel="stylesheet">
     <style>
       :root{--m:#6b1d30;--g:#c5a059;--bg:#fcfaf6;--a:#f5f0e4;--x:#3a2c24;--h:#6b1d30;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -15,10 +15,12 @@
       section{padding:3rem 1.2rem}section>*{max-width:44rem;margin-inline:auto}section:nth-of-type(even){background:var(--a)}img{max-width:100%;display:block;border-radius:12px}
       .arch{max-width:340px;margin:1.5rem auto;padding:8px;border:3px solid var(--g);border-radius:999px 999px 14px 14px}.arch img{border-radius:999px 999px 8px 8px}
       .kasavu{height:14px;background:linear-gradient(#c5a059 8px,transparent 8px 11px,#c5a059 11px)}
-      a.b,button{display:inline-block;font:600 .95rem Figtree,"Noto Serif Malayalam",sans-serif;background:#6b1d30;color:#fff;border:1px solid var(--g);border-radius:99px;padding:.65rem 1.3rem;margin:.3rem;text-decoration:none;cursor:pointer}button[aria-pressed=false]{background:transparent;color:var(--x)}:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+      a.b,button{display:inline-block;font:600 .95rem Figtree,"Noto Serif Malayalam",sans-serif;background:#6b1d30;color:#fff;border:1px solid var(--g);border-radius:99px;padding:.65rem 1.3rem;margin:.3rem;text-decoration:none;cursor:pointer}button[hidden]{display:none}button[aria-pressed=false]{background:transparent;color:var(--x)}:focus-visible{outline:3px solid var(--g);outline-offset:2px}
       #n{display:flex;justify-content:center;gap:.6rem;margin:1rem}#n div{border:1px solid var(--g);border-radius:10px;padding:.4rem;width:72px;font-size:.75rem}#n b{display:block;font-size:1.6rem;color:var(--h)}
       .gr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}ol{list-style:none;padding:0;border-left:2px solid var(--g);text-align:left;max-width:24rem}li{padding:0 0 1.2rem 1rem}li b{display:block;color:var(--h)}
       input,textarea{width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border:1px solid var(--g);border-radius:8px;background:var(--bg);color:var(--x)}
+      textarea{text-align:left}
+      #wish-list{list-style:none;padding:0;display:grid;gap:.8rem}.wish{padding:1rem;border:1px solid var(--g);border-radius:12px;background:var(--bg);text-align:left}.wish-name{font-weight:600;color:var(--h)}.wish-message{white-space:pre-wrap;overflow-wrap:anywhere}
       #gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:1.5rem}#gate[hidden]{display:none}footer{background:#6b1d30;color:#f3e3bd;padding:2.5rem 1rem}
     </style>
   </head>
@@ -227,19 +229,34 @@
         <i lang="en">Blessings and wishes</i>
         <i lang="ml">ആശംസകളും അനുഗ്രഹങ്ങളും</i>
       </h2>
-      <p class="">
-        <i lang="en">Write your wishes, then send them to the couple on WhatsApp.</i>
-        <i lang="ml">ആശംസകൾ എഴുതി വാട്സ്ആപ്പിൽ ദമ്പതികൾക്ക് അയക്കൂ.</i>
+      <p>
+        <i lang="en">Send your wish in WhatsApp, then return here and confirm to post it on the wall.</i>
+        <i lang="ml">വാട്സ്ആപ്പിൽ ആശംസ അയച്ച ശേഷം ഇവിടെ മടങ്ങിയെത്തി സ്ഥിരീകരിച്ചാൽ അത് ചുമരിൽ ചേർക്കും.</i>
       </p>
-      <input id="nm" aria-label="Name / പേര്" placeholder="Name / പേര്">
-      <textarea id="ms" rows="4" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
-      </textarea>
-      <button id="wa">
-      <span class="">
-      <i lang="en">Send on WhatsApp</i>
-      <i lang="ml">വാട്സ്ആപ്പിൽ അയക്കുക</i>
-      </span>
+      <input id="nm" maxlength="80" aria-label="Name / പേര്" placeholder="Name / പേര്">
+      <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ"></textarea>
+      <button id="send-wish">
+        <i lang="en">Sent wishes</i>
+        <i lang="ml">ആശംസ അയക്കുക</i>
       </button>
+      <button id="confirm-wish" hidden>
+        <i lang="en">I sent it — post my wish</i>
+        <i lang="ml">അയച്ചു — ആശംസ ചുമരിൽ ചേർക്കുക</i>
+      </button>
+      <button id="cancel-wish" hidden>
+        <i lang="en">I didn’t send it</i>
+        <i lang="ml">അയച്ചില്ല</i>
+      </button>
+      <p id="wish-status" role="status" aria-live="polite"></p>
+      <h3><i lang="en">Wishes from our guests</i><i lang="ml">അതിഥികളുടെ ആശംസകൾ</i></h3>
+      <ul id="wish-list" aria-live="polite"></ul>
+      <button id="wish-toggle" aria-controls="wish-list" aria-expanded="false" hidden>
+        <i lang="en" data-more>See more wishes</i>
+        <i lang="ml" data-more>കൂടുതൽ ആശംസകൾ കാണുക</i>
+        <i lang="en" data-less hidden>Show less</i>
+        <i lang="ml" data-less hidden>കുറച്ച് ആശംസകൾ കാണിക്കുക</i>
+      </button>
+      <p id="wish-wall-status" role="status" aria-live="polite"></p>
     </section>
     <footer>
       <p class="">
@@ -295,16 +312,154 @@
 
       $('#go').onclick = () => $('#gate').hidden = true;
 
-      $('#wa').onclick = () => {
-        window.open(
-          'https://wa.me/?text=' + encodeURIComponent(
-            $('#ms').value + '\n— ' + $('#nm').value
-          ),
-          '_blank'
+      const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
+      let pendingWish = null;
+
+      function setWishStatus(en, ml) {
+        $('#wish-status').textContent = language === 'en' ? en : ml;
+      }
+
+      async function loadWishes() {
+        try {
+          const response = await fetch(`${RSVP_URL}?action=wishes`, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Unable to fetch wishes.');
+
+          const wishes = await response.json();
+          if (!Array.isArray(wishes) ||
+              wishes.some((wish) => !wish || typeof wish.name !== 'string' || typeof wish.message !== 'string')) {
+            throw new Error('The wishes response is invalid.');
+          }
+
+          const list = $('#wish-list');
+          list.replaceChildren(...wishes.map((wish, index) => {
+            const item = document.createElement('li');
+            item.className = 'wish';
+            item.hidden = index >= 3;
+
+            const name = document.createElement('p');
+            name.className = 'wish-name';
+            name.textContent = wish.name;
+
+            const message = document.createElement('p');
+            message.className = 'wish-message';
+            message.textContent = wish.message;
+
+            item.append(name, message);
+            return item;
+          }));
+          const toggle = $('#wish-toggle');
+          toggle.hidden = wishes.length <= 3;
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.querySelectorAll('[data-more]').forEach((label) => label.hidden = false);
+          toggle.querySelectorAll('[data-less]').forEach((label) => label.hidden = true);
+
+          $('#wish-wall-status').textContent = wishes.length
+            ? ''
+            : language === 'en'
+              ? 'No wishes yet. Be the first to share one!'
+              : 'ആശംസകളൊന്നുമില്ല. ആദ്യ ആശംസ പങ്കിടൂ!';
+        } catch (error) {
+          console.error('Unable to load the wishes wall.', error);
+          $('#wish-wall-status').textContent = language === 'en'
+            ? 'The wishes wall could not be loaded. Please try again later.'
+            : 'ആശംസകൾ ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
+        }
+      }
+
+      $('#wish-toggle').onclick = () => {
+        const toggle = $('#wish-toggle');
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        $('#wish-list').querySelectorAll('li').forEach((wish, index) => {
+          wish.hidden = !expanded && index >= 3;
+        });
+        toggle.querySelectorAll('[data-more]').forEach((label) => label.hidden = expanded);
+        toggle.querySelectorAll('[data-less]').forEach((label) => label.hidden = !expanded);
+      };
+
+      $('#send-wish').onclick = async () => {
+        const name = $('#nm').value.trim();
+        const message = $('#ms').value.trim();
+        if (pendingWish) return;
+        if (!name || name.length > 80 || !message || message.length > 500) {
+          return setWishStatus(
+            'Enter your name (up to 80 characters) and a wish (up to 500 characters).',
+            'പേരും (പരമാവധി 80 അക്ഷരങ്ങൾ) ആശംസയും (പരമാവധി 500 അക്ഷരങ്ങൾ) നൽകുക.'
+          );
+        }
+
+        try {
+          window.open(
+            'https://wa.me/?text=' + encodeURIComponent(message + '\n— ' + name),
+            '_blank',
+            'noopener,noreferrer'
+          );
+        } catch (error) {
+          console.error('Unable to open WhatsApp.', error);
+          setWishStatus('WhatsApp could not be opened. Please try again.', 'വാട്സ്ആപ്പ് തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.');
+          return;
+        }
+
+        pendingWish = { name, message };
+        $('#nm').disabled = true;
+        $('#ms').disabled = true;
+        $('#send-wish').disabled = true;
+        $('#send-wish').hidden = true;
+        $('#confirm-wish').hidden = false;
+        $('#cancel-wish').hidden = false;
+        setWishStatus(
+          'After sending the message in WhatsApp, return here and confirm. Nothing is posted unless you confirm.',
+          'വാട്സ്ആപ്പിൽ സന്ദേശം അയച്ച ശേഷം ഇവിടെ മടങ്ങി സ്ഥിരീകരിക്കുക. സ്ഥിരീകരിക്കാതെ ആശംസ പോസ്റ്റ് ചെയ്യില്ല.'
         );
       };
 
-      const RSVP_URL = 'https://script.google.com/macros/s/AKfycbwO0H0C_quG-2IhMJgbrXQ45rhUlVcW1b1vtOBqBLGqUs5xrOjPlv1r9ZfH3er_SA8x/exec';
+      $('#confirm-wish').onclick = async () => {
+        if (!pendingWish) return;
+
+        const button = $('#confirm-wish');
+        button.disabled = true;
+        $('#cancel-wish').disabled = true;
+        setWishStatus('Posting your confirmed wish…', 'സ്ഥിരീകരിച്ച ആശംസ ചേർക്കുന്നു…');
+        try {
+          const response = await fetch(RSVP_URL, {
+            method: 'POST',
+            body: new URLSearchParams({ action: 'wish', ...pendingWish })
+          });
+          if ((await response.text()) !== 'OK') throw new Error('Wish submission was rejected.');
+
+          $('#nm').value = '';
+          $('#ms').value = '';
+          $('#nm').disabled = false;
+          $('#ms').disabled = false;
+          pendingWish = null;
+          $('#send-wish').disabled = false;
+          $('#send-wish').hidden = false;
+          button.hidden = true;
+          $('#cancel-wish').hidden = true;
+          await loadWishes();
+          setWishStatus('Your wish has been posted.', 'നിങ്ങളുടെ ആശംസ ചുമരിൽ ചേർത്തു.');
+        } catch (error) {
+          console.error('Unable to submit a wish.', error);
+          setWishStatus(
+            'Your wish was not saved. Please try again.',
+            'ആശംസ സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.'
+          );
+        } finally {
+          button.disabled = false;
+          $('#cancel-wish').disabled = false;
+        }
+      };
+
+      $('#cancel-wish').onclick = () => {
+        pendingWish = null;
+        $('#nm').disabled = false;
+        $('#ms').disabled = false;
+        $('#send-wish').disabled = false;
+        $('#send-wish').hidden = false;
+        $('#confirm-wish').hidden = true;
+        $('#cancel-wish').hidden = true;
+        setWishStatus('Nothing was posted. Your wish is still in the fields.', 'ഒന്നും പോസ്റ്റ് ചെയ്തിട്ടില്ല. ആശംസ ഫീൽഡിൽ തുടരുന്നു.');
+      };
 
       document.querySelectorAll('[data-a]').forEach((button) => {
         button.onclick = async () => {
@@ -338,6 +493,7 @@
       });
 
       setLanguage('en');
+      loadWishes();
       setInterval(updateCountdown, 1000);
     </script>
   </body>
