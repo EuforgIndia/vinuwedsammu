@@ -248,9 +248,11 @@
       <p id="wish-status" role="status" aria-live="polite"></p>
       <h3><i lang="en">Wishes from our guests</i><i lang="ml">അതിഥികളുടെ ആശംസകൾ</i></h3>
       <ul id="wish-list" aria-live="polite"></ul>
-      <button id="see-more-wishes" aria-controls="wish-list" hidden>
-        <i lang="en">See more wishes</i>
-        <i lang="ml">കൂടുതൽ ആശംസകൾ കാണുക</i>
+      <button id="wish-toggle" aria-controls="wish-list" aria-expanded="false" hidden>
+        <i lang="en" data-more>See more wishes</i>
+        <i lang="ml" data-more>കൂടുതൽ ആശംസകൾ കാണുക</i>
+        <i lang="en" data-less hidden>Show less</i>
+        <i lang="ml" data-less hidden>കുറച്ച് ആശംസകൾ കാണിക്കുക</i>
       </button>
       <p id="wish-wall-status" role="status" aria-live="polite"></p>
     </section>
@@ -351,7 +353,11 @@
             item.append(name, message);
             return item;
           }));
-          $('#see-more-wishes').hidden = wishes.length <= 3;
+          const toggle = $('#wish-toggle');
+          toggle.hidden = wishes.length <= 3;
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.querySelectorAll('[data-more]').forEach((label) => label.hidden = false);
+          toggle.querySelectorAll('[data-less]').forEach((label) => label.hidden = true);
 
           $('#wish-wall-status').textContent = wishes.length
             ? ''
@@ -366,11 +372,15 @@
         }
       }
 
-      $('#see-more-wishes').onclick = () => {
-        $('#wish-list').querySelectorAll('li[hidden]').forEach((wish) => {
-          wish.hidden = false;
+      $('#wish-toggle').onclick = () => {
+        const toggle = $('#wish-toggle');
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        $('#wish-list').querySelectorAll('li').forEach((wish, index) => {
+          wish.hidden = !expanded && index >= 3;
         });
-        $('#see-more-wishes').hidden = true;
+        toggle.querySelectorAll('[data-more]').forEach((label) => label.hidden = expanded);
+        toggle.querySelectorAll('[data-less]').forEach((label) => label.hidden = !expanded);
       };
 
       $('#post-wish').onclick = async () => {
