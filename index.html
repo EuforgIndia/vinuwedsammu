@@ -19,6 +19,7 @@
       #n{display:flex;justify-content:center;gap:.6rem;margin:1rem}#n div{border:1px solid var(--g);border-radius:10px;padding:.4rem;width:72px;font-size:.75rem}#n b{display:block;font-size:1.6rem;color:var(--h)}
       .gr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}ol{list-style:none;padding:0;border-left:2px solid var(--g);text-align:left;max-width:24rem}li{padding:0 0 1.2rem 1rem}li b{display:block;color:var(--h)}
       input,textarea{width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border:1px solid var(--g);border-radius:8px;background:var(--bg);color:var(--x)}
+      textarea{text-align:left}
       #wish-list{list-style:none;padding:0;display:grid;gap:.8rem}.wish{padding:1rem;border:1px solid var(--g);border-radius:12px;background:var(--bg);text-align:left}.wish-name{font-weight:600;color:var(--h)}.wish-message{white-space:pre-wrap;overflow-wrap:anywhere}
       #gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:1.5rem}#gate[hidden]{display:none}footer{background:#6b1d30;color:#f3e3bd;padding:2.5rem 1rem}
     </style>
@@ -233,8 +234,7 @@
         <i lang="ml">വാട്സ്ആപ്പിൽ ആശംസ അയച്ച ശേഷം ഇവിടെ മടങ്ങിയെത്തി സ്ഥിരീകരിച്ചാൽ അത് ചുമരിൽ ചേർക്കും.</i>
       </p>
       <input id="nm" maxlength="80" aria-label="Name / പേര്" placeholder="Name / പേര്">
-      <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ">
-      </textarea>
+      <textarea id="ms" rows="4" maxlength="500" aria-label="Wishes / ആശംസ" placeholder="Wishes / ആശംസ"></textarea>
       <button id="send-wish">
         <i lang="en">Sent wishes</i>
         <i lang="ml">ആശംസ അയക്കുക</i>
